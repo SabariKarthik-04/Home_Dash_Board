@@ -22,6 +22,7 @@ async function cpuPercent() {
   if (Date.now() - previous.at > 30_000) previous = sample();
   if (Date.now() - previous.at < 500) await new Promise((r) => setTimeout(r, 500));
   const now = sample();
+  if (!now.total) return null; // Android hides CPU usage from apps
   if (now.total > previous.total) {
     percent = 100 * (1 - (now.idle - previous.idle) / (now.total - previous.total));
     previous = now;
@@ -43,7 +44,7 @@ function background<T>(read: () => Promise<T>, every: number) {
   };
 }
 /** DISKS="Name=/path,Other=/path" measures those paths. Without it, every disk is listed. */
-const chosen = (process.env.DISKS ?? "").split(",").map((d) => d.trim().split("=")).filter((d) => d[0] && d[1]);
+const chosen = (process.env.DISKS || (process.platform === "android" ? `Internal=${os.homedir()}` : "")).split(",").map((d) => d.trim().split("=")).filter((d) => d[0] && d[1]);
 const disks = background(async () => {
   if (chosen.length) {
     const results = await Promise.allSettled(chosen.map(async ([mount, path]) => {

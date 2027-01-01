@@ -25,7 +25,9 @@ async function readTable(): Promise<Neighbour[]> {
     text =
       arpFile || process.platform === "linux"
         ? await readFile(/* turbopackIgnore: true */ arpFile || "/proc/net/arp", "utf8")
-        : (await run("arp", ["-a"], { timeout: 4000, windowsHide: true })).stdout;
+        : process.platform === "android"
+          ? (await run("ip", ["neigh"], { timeout: 4000 })).stdout // refused on newer Android versions
+          : (await run("arp", ["-a"], { timeout: 4000, windowsHide: true })).stdout;
   } catch {
     return [];
   }
@@ -46,11 +48,19 @@ export function neighbours(maxAge = 10_000) {
   return cached.table;
 }
 
+/** Android (Termux) doesn't let apps list network interfaces and throws instead. */
+function interfaces() {
+  try {
+    return Object.values(networkInterfaces()).flatMap((l) => l ?? []);
+  } catch {
+    return [];
+  }
+}
 function ownAddresses(): Neighbour[] {
-  return Object.values(networkInterfaces())
-    .flatMap((l) => l ?? [])
+  return interfaces()
     .filter((a) => a.family === "IPv4" && !a.internal)
-    .map((a) => ({ ip: a.address, mac: normalise(a.mac) }));
+    .map((a) => ({ ip: a.address, mac: normalise(a.mac) }))
+    .filter((a) => isDevice(a.mac)); // all zeros means the system is hiding it
 }
 /**
  * The address this machine uses on the home network, skipping virtual adapters
@@ -68,7 +78,7 @@ export function serverIp() {
 /** Neighbours on the same subnet as the server's main address. */
 export async function homeDevices() {
   const [ip, table] = await Promise.all([serverIp(), neighbours()]);
-  const cidr = Object.values(networkInterfaces()).flatMap((l) => l ?? []).find((a) => a.address === ip)?.cidr;
+  const cidr = interfaces().find((a) => a.address === ip)?.cidr;
   if (!cidr) return table;
   const subnet = new BlockList();
   subnet.addSubnet(ip!, Number(cidr.split("/")[1]));

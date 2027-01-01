@@ -24,7 +24,7 @@ export type Message = {
 };
 export type Stats = {
   host: string; os: string; ip: string | null; uptime: number;
-  cpu: { percent: number; cores: number; model: string };
+  cpu: { percent: number | null; cores: number; model: string };
   memory: { used: number; total: number };
   // null while the first reading is still running
   disks: { mount: string; used: number; size: number }[] | null;

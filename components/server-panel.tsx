@@ -47,7 +47,7 @@ export function ServerPanel() {
           </p>
         </header>
         <div className="gauges">
-          <Gauge label="CPU" value={s.cpu.percent} detail={`${s.cpu.cores} cores`} />
+          <Gauge label="CPU" value={s.cpu.percent} detail={s.cpu.percent === null ? "Not available on this device" : `${s.cpu.cores} cores`} />
           <Gauge label="Memory" value={(100 * s.memory.used) / s.memory.total}
             detail={`${size(s.memory.used)} of ${size(s.memory.total)}`} />
           <Gauge label="Temperature" value={s.temperature ?? null} unit="°C" high={70} critical={85}

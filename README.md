@@ -20,6 +20,18 @@ after that waits on the Users page until an admin approves them.
 
 Always start it with `npm start`, not `next start`. `server.mjs` is what safely identifies visitors' devices.
 
+## Run it on Android (Termux)
+
+```sh
+npm install
+npm run build:termux
+npm start
+```
+
+Use `npm start` rather than `npm run dev`: development mode is very slow on a phone. Android doesn't let
+apps read some things, so CPU usage, temperature, visitors' MAC addresses and the device list may be missing.
+Run `termux-wake-lock` to keep the server running while the screen is off.
+
 ## Run it with Docker
 
 Compose starts the dashboard together with its own MySQL. You don't need Node.js or MySQL installed.
