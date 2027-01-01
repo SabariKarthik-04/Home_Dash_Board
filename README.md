@@ -5,7 +5,7 @@ a shared calendar, notes and a home chat. It works on phones and desktops, in li
 
 ## Run it
 
-Needs Node.js 24 or newer. It stores data in a local SQLite file unless you connect MySQL.
+Needs Node.js 22.13 or newer. It stores data in a local SQLite file unless you connect MySQL.
 
 ```sh
 npm install
