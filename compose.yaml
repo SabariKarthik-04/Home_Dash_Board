@@ -34,6 +34,8 @@ services:
       SERVER_IP: ${SERVER_IP:-}
       ARP_FILE: /host/arp
       DISKS: ${DISKS:-Server=/disks/server}
+      SCAN_SUBNET: ${SCAN_SUBNET:-}
+      ROUTER_IP: ${ROUTER_IP:-}
     volumes:
       # The host's list of network devices, read-only. MAC detection needs it.
       - /proc/1/net/arp:/host/arp:ro

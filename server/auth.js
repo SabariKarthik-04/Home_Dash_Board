@@ -1,0 +1,74 @@
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+import { get, run } from "./db.js";
+import { macFor } from "./network.js";
+
+const COOKIE = "home_session";
+const DEVICE = "home_device";
+const MONTH = 30 * 24 * 60 * 60;
+const derive = promisify(scrypt);
+const sha = (t) => createHash("sha256").update(t).digest("hex");
+// Home servers usually run on plain http, where a secure cookie would be dropped.
+const cookie = (maxAge) => ({ httpOnly: true, sameSite: "lax", secure: process.env.COOKIE_SECURE === "1", path: "/", maxAge });
+
+/** A problem to show the person, rather than a crash. */
+export function problem(message, statusCode = 400) {
+  return Object.assign(new Error(message), { statusCode, expose: true });
+}
+
+export async function hashPassword(password) {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${(await derive(password, salt, 64)).toString("hex")}`;
+}
+export async function checkPassword(password, stored) {
+  const [salt, hash] = stored.split(":");
+  return timingSafeEqual(await derive(password, salt, 64), Buffer.from(hash, "hex"));
+}
+
+export async function startSession(reply, userId) {
+  const token = randomBytes(32).toString("base64url");
+  await run("DELETE FROM sessions WHERE expires_at < ?", Date.now());
+  await run("INSERT INTO sessions VALUES (?, ?, ?)", sha(token), userId, Date.now() + MONTH * 1000);
+  reply.setCookie(COOKIE, token, cookie(MONTH));
+}
+export async function endSession(req, reply) {
+  const token = req.cookies[COOKIE];
+  if (token) await run("DELETE FROM sessions WHERE token_hash = ?", sha(token));
+  reply.clearCookie(COOKIE, { path: "/" });
+}
+
+/** Checked against the database every time, so blocking someone takes effect at once. */
+export async function currentUser(req) {
+  const token = req.cookies[COOKIE];
+  if (!token) return null;
+  const user = await get(
+    `SELECT u.id, u.username, u.mac, u.role, u.last_seen FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'approved'`, sha(token), Date.now());
+  if (user && Date.now() - (user.last_seen ?? 0) > 30_000)
+    await run("UPDATE users SET last_seen = ?, last_ip = ? WHERE id = ?", Date.now(), req.ip, user.id);
+  return user ?? null;
+}
+
+/** Who is visiting: their MAC if the system reveals it, and a code kept in their browser. */
+export async function visitor(req, reply) {
+  let device = req.cookies[DEVICE];
+  if (!/^[0-9a-f]{32}$/.test(device ?? "")) {
+    device = randomBytes(16).toString("hex");
+    reply.setCookie(DEVICE, device, cookie(MONTH * 24));
+  }
+  return { ip: req.ip, mac: await macFor(req.ip), device };
+}
+/** Short form for people to read. The full code stays in the cookie. */
+export const deviceLabel = (device) => device?.slice(0, 8).toUpperCase().replace(/(.{4})/, "$1-") ?? null;
+
+const attempts = new Map();
+/** Counts a try before the slow password check, so parallel guesses can't slip through. */
+export function limitAttempts(key, limit = 10) {
+  const now = Date.now();
+  for (const [k, v] of attempts) if (v.until < now) attempts.delete(k);
+  const a = attempts.get(key) ?? { count: 0, until: now + 10 * 60_000 };
+  a.count++;
+  attempts.set(key, a);
+  if (a.count > limit) throw problem("Too many attempts. Wait ten minutes and try again.", 429);
+}
+export const clearAttempts = (key) => attempts.delete(key);

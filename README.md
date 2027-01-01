@@ -1,36 +1,56 @@
 # Home dashboard
 
-A Next.js dashboard for a home server: server health, connected devices, app links, daily tasks,
-a shared calendar, notes and a home chat. It works on phones and desktops, in light and dark mode.
+A dashboard for a home server: server health, devices on your Wi-Fi, app links, daily tasks, a shared
+calendar, notes and a home chat. It works on phones and desktops, in light and dark mode.
+
+The server is plain JavaScript (Fastify). The pages are React, already built into `dist/`, so the
+machine that runs the dashboard never has to build anything.
 
 ## Run it
 
 Needs Node.js 22.13 or newer. It stores data in a local SQLite file unless you connect MySQL.
 
 ```sh
-npm install
-npm run build
+npm install --omit=dev
 npm start          # http://<server-ip>:3000
 ```
-
-For development, use `npm run dev`.
 
 **Register your own account first.** The first account becomes the admin. Everyone who registers
 after that waits on the Users page until an admin approves them.
 
-Always start it with `npm start`, not `next start`. `server.mjs` is what safely identifies visitors' devices.
-
-## Run it on Android (Termux)
+## Run it on an Android phone (Termux)
 
 ```sh
-npm install
-npm run build:termux
+pkg install nodejs-lts git
+npm install --omit=dev
+termux-wake-lock   # keeps it running with the screen off
 npm start
 ```
 
-Use `npm start` rather than `npm run dev`: development mode is very slow on a phone. Android doesn't let
-apps read some things, so CPU usage, temperature, visitors' MAC addresses and the device list may be missing.
-Run `termux-wake-lock` to keep the server running while the screen is off.
+Also turn off battery optimisation for Termux in Android's settings.
+
+Without anything else you get memory, storage, uptime, the devices on your Wi-Fi and a CPU estimate.
+Android hides the rest from apps. Either of these brings more back, without root:
+
+### Show CPU and MAC addresses (adb)
+
+This lets Termux talk to the phone's own debugging service. You need Wi-Fi and Android 11 or newer.
+
+1. Run `pkg install android-tools`.
+2. In Android's settings, tap the build number seven times to unlock **Developer options**, then turn on **Wireless debugging**.
+3. Put Termux and the settings side by side in split screen. Tap **Pair device with pairing code**, then run
+   `adb pair 127.0.0.1:PORT` with the port shown there, and type the code.
+4. Run `adb connect 127.0.0.1:PORT` with the port on the main Wireless debugging screen. It's a different number.
+5. Check with `adb shell ip neigh`. It should list addresses. The dashboard picks it up within a minute.
+
+After the phone restarts, turn Wireless debugging back on and repeat step 4.
+
+Only do this on Wi-Fi you trust. adb gives whoever is paired a lot of control over the phone, so never share
+the pairing code.
+
+### Show the battery only (Termux:API)
+
+Install the **Termux:API** app from the same place you got Termux, then run `pkg install termux-api`.
 
 ## Run it with Docker
 
@@ -50,7 +70,7 @@ docker compose logs -f app      # shows "Database: MySQL, ..." when it is ready
 - To show more disks, mount a folder from each one in `compose.yaml` and list them in `.env`, for example
   `DISKS='Server=/disks/server,Media=/disks/media'`.
 - **MAC detection needs Docker on Linux.** Docker Desktop on Windows and Mac hides visitors' addresses, so
-  MACs show as "not detected" and the device list stays empty.
+  people are recognised by a device code instead, and MACs are missing from the device list.
 
 ## Use MySQL or MariaDB without Docker
 
@@ -80,20 +100,20 @@ Set these in `.env`. See `.env.example`.
 | `DATA_DIR` | `./data` | Folder for the SQLite file. Back this up if you use it. |
 | `COOKIE_SECURE` | off | Set to `1` if people only reach the dashboard over https |
 | `TRUST_PROXY` | off | Set to `1` only behind your own reverse proxy, with port 3000 closed to everyone else |
+| `SCAN_SUBNET`, `ROUTER_IP` | automatic | Finding devices on your Wi-Fi |
 
-## How MAC detection works
+## How devices are recognised
 
-Browsers never share a MAC address, so the server looks up the visitor's IP in its own ARP table.
+Browsers never share a MAC address, so the server looks up the visitor's IP in the system's network table.
+Where the system hides that table (Android without adb, or Docker Desktop), or the visitor isn't on the same
+network, people are recognised by a device code kept in their browser.
 
-- It works for devices on the same network as the server. Through a VPN, another subnet or the
-  internet, the MAC shows as "not detected", and people can still register.
-- Phones use a private MAC per Wi-Fi network, and some change it from time to time.
-- A MAC can be faked. Treat it as a label; the password and admin approval are what protect the dashboard.
+- Blocking someone blocks their account, their MAC if known, and their device code.
+- Neither is real security: a MAC can be faked, and clearing browser data gives a new device code.
+  The password and your approval are what protect the dashboard.
 
-## Temperature
-
-Linux usually reports it without setup. On Windows it often needs administrator rights, and
-some machines have no readable sensor. The panel then says "No sensor available".
+To list devices, the server tries to connect to each address on your home network, at most every two minutes
+and only while someone has the dashboard open. Devices that ignore this, such as some sleeping phones, can be missing.
 
 ## Start on boot (Linux)
 
@@ -106,7 +126,7 @@ After=network-online.target
 
 [Service]
 WorkingDirectory=/opt/home-dashboard
-ExecStart=/usr/bin/node server.mjs
+ExecStart=/usr/bin/node server/index.js
 User=homedash
 Restart=on-failure
 
@@ -114,9 +134,8 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-## Where things are
+## Change the code
 
-- `app/(home)/` – one folder per section
-- `lib/actions/` – everything that changes data, with its permission checks
-- `lib/db.ts`, `lib/schema.ts` – database connection and tables
-- `lib/net.ts`, `lib/stats.ts` – device lookup and server readings
+- `server/` runs as it is. `npm run dev` restarts it when a file changes.
+- `web/` holds the pages. After changing them, run `npm install` and `npm run build` on a computer and commit `dist/`.
+  While working, run `npm run dev` and `npm run dev:web` together.
