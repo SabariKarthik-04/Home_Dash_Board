@@ -1,0 +1,74 @@
+# Start with: docker compose up -d --build
+# Reads DB_PASSWORD, PORT, TZ and the other settings below from .env.
+name: home-dashboard
+
+services:
+  app:
+    build: .
+    image: home-dashboard
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    networks:
+      - web
+      - internal
+    environment:
+      PORT: "3000"
+      TZ: ${TZ:-UTC}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      # These replace the DB_HOST, DB_USER and DB_NAME in .env, which are for running without Docker.
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: home_dashboard
+      DB_USER: homedash
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      # Safe here: only these two containers are on the internal network.
+      DB_TRUST_NETWORK: "1"
+      # What the Server panel shows, since a container can't see these for itself.
+      SERVER_NAME: ${SERVER_NAME:-Home server}
+      SERVER_IP: ${SERVER_IP:-}
+      ARP_FILE: /host/arp
+      DISKS: ${DISKS:-Server=/disks/server}
+    volumes:
+      # The host's list of network devices, read-only. MAC detection needs it.
+      - /proc/1/net/arp:/host/arp:ro
+      # An empty volume, used only to measure the disk Docker stores its data on.
+      - disk-probe:/disks/server:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    # No ports: MySQL can't be reached from your network or the internet.
+    networks:
+      - internal
+    environment:
+      TZ: ${TZ:-UTC}
+      MYSQL_DATABASE: home_dashboard
+      MYSQL_USER: homedash
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 uses TCP, which MySQL only opens once first-time setup has finished.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+
+networks:
+  web:
+  internal:
+    internal: true # no route in or out, only between the containers on it
+
+volumes:
+  db-data:
+  disk-probe:
