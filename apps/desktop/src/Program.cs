@@ -212,7 +212,9 @@ class Window : Form
     bool AtHome(string url)
     {
         Uri u;
-        return server != null && Uri.TryCreate(url, UriKind.Absolute, out u) && u.Scheme.StartsWith("http") && u.Host.Equals(new Uri(server).Host, StringComparison.OrdinalIgnoreCase);
+        if (server == null || !Uri.TryCreate(url, UriKind.Absolute, out u) || !u.Scheme.StartsWith("http")) return false;
+        var home = new Uri(server).Host;
+        return u.Host.Equals(home, StringComparison.OrdinalIgnoreCase) || u.Host.EndsWith("." + home, StringComparison.OrdinalIgnoreCase); // such as remote.myhome.local
     }
 
     void SetUpWeb()

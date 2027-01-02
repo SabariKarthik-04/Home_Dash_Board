@@ -9,6 +9,10 @@ const MONTH = 30 * 24 * 60 * 60;
 const derive = promisify(scrypt);
 const sha = (t) => createHash("sha256").update(t).digest("hex");
 // Home servers usually run on plain http, where a secure cookie would be dropped.
+const plain = { path: "/" };
+// With HOME_DOMAIN, a sign-in also counts at names under it, such as remote.myhome.local.
+const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(process.env.HOME_DOMAIN ?? "") ? process.env.HOME_DOMAIN.toLowerCase() : null;
+export const inDomain = (host) => !!DOMAIN && (host.toLowerCase() === DOMAIN || host.toLowerCase().endsWith(`.${DOMAIN}`));
 const cookie = (maxAge) => ({ httpOnly: true, sameSite: "lax", secure: process.env.COOKIE_SECURE === "1", path: "/", maxAge });
 
 /** Runs jobs one after another, for checks that must still be true when the change is made. */
@@ -39,12 +43,20 @@ export async function startSession(reply, userId) {
   const token = randomBytes(32).toString("base64url");
   await run("DELETE FROM sessions WHERE expires_at < ?", Date.now());
   await run("INSERT INTO sessions VALUES (?, ?, ?)", sha(token), userId, Date.now() + MONTH * 1000);
-  reply.setCookie(COOKIE, token, cookie(MONTH));
+  if (inDomain(reply.request.hostname)) {
+    reply.clearCookie(COOKIE, plain); // from before HOME_DOMAIN was set
+    shareSession(reply, token);
+  } else reply.setCookie(COOKIE, token, cookie(MONTH));
+}
+/** Lets the other names use this sign-in. Also called for people who signed in before HOME_DOMAIN was set. */
+export function shareSession(reply, token = reply.request.cookies[COOKIE]) {
+  if (inDomain(reply.request.hostname)) reply.setCookie(COOKIE, token, { ...cookie(MONTH), domain: DOMAIN });
 }
 export async function endSession(req, reply) {
   const token = req.cookies[COOKIE];
   if (token) await run("DELETE FROM sessions WHERE token_hash = ?", sha(token));
-  reply.clearCookie(COOKIE, { path: "/" });
+  reply.clearCookie(COOKIE, plain);
+  if (inDomain(req.hostname)) reply.clearCookie(COOKIE, { ...plain, domain: DOMAIN });
 }
 
 /** Checked against the database every time, so blocking someone takes effect at once. */

@@ -14,7 +14,7 @@ async function call(method, url, body) {
     throw new Error("The server didn’t answer. Check your connection.");
   }
   if (res.ok) return data;
-  if (res.status === 401) showSignIn(data.dashboardPort);
+  if (res.status === 401) showSignIn(data);
   throw new Error(data.error);
 }
 const post = (url, body = {}) => call("POST", url, body);
@@ -29,12 +29,14 @@ function message(...content) {
   p.append(...content);
   main.replaceChildren(p);
 }
-function showSignIn(port) {
+function showSignIn({ dashboardPort: port, dashboardHost }) {
   const link = document.createElement("a");
-  link.href = `${location.protocol}//${location.hostname}${port ? `:${port}` : ""}/login`;
+  // Under a path, such as /remote/, the dashboard is at this very address.
+  const home = location.pathname === "/" ? dashboardHost ?? `${location.hostname}${port ? `:${port}` : ""}` : location.host;
+  link.href = `${location.protocol}//${home}/login`;
   link.target = "_top";
   link.textContent = "Sign in to the dashboard";
-  message(link, " at this same address, then come back here.");
+  message(link, dashboardHost || home === location.host ? ", then come back here." : " at this same address, then come back here.");
 }
 function setProblem(text = "") {
   const el = $("problem");
@@ -60,7 +62,7 @@ function update() {
   for (const b of main.querySelectorAll("[data-key],[data-app]")) b.disabled = tv.status !== "ready";
 }
 let failing = false;
-async function press(body, url = "/api/press") {
+async function press(body, url = "api/press") {
   try {
     await post(url, { id: chosen, ...body });
     if (failing) { failing = false; setProblem(); }
@@ -87,7 +89,7 @@ function showRemote() {
   $("add").onclick = showFind;
   $("remove").onclick = async () => {
     if (!confirm("Remove this TV? You’ll need the code from its screen to add it again.")) return;
-    try { await post("/api/remove", { id: chosen }); await refresh(); } catch (e) { setProblem(e.message); }
+    try { await post("api/remove", { id: chosen }); await refresh(); } catch (e) { setProblem(e.message); }
   };
   update();
 }
@@ -111,7 +113,7 @@ main.addEventListener("click", (e) => {
   if (!b) return;
   if (heldDown && e.detail) { heldDown = false; return; } // the hold already sent it
   navigator.vibrate?.(10);
-  if (b.dataset.app) press({ app: b.dataset.app }, "/api/open");
+  if (b.dataset.app) press({ app: b.dataset.app }, "api/open");
   else press({ key: b.dataset.key });
 });
 // On a computer, the keyboard works too.
@@ -136,7 +138,7 @@ async function search() {
   button.textContent = "Searching…";
   setProblem();
   try {
-    const { found } = await post("/api/search");
+    const { found } = await post("api/search");
     if (view !== "find") return;
     list.replaceChildren(...found.map((tv) => {
       const li = document.createElement("li"), text = document.createElement("div"), name = document.createElement("b"), info = document.createElement("p"), pair = document.createElement("button");
@@ -151,7 +153,7 @@ async function search() {
         pair.disabled = true;
         pair.textContent = "Asking TV…";
         setProblem();
-        try { await post("/api/pair", { id: tv.id }); showCode(tv); }
+        try { await post("api/pair", { id: tv.id }); showCode(tv); }
         catch (e) { setProblem(e.message); pair.disabled = false; pair.textContent = "Pair"; }
       };
       li.append(text, pair);
@@ -167,14 +169,14 @@ function showCode(tv) {
   show("code");
   $("name").textContent = tv.name;
   $("value").focus();
-  $("cancel").onclick = () => { post("/api/pair/cancel").catch(() => {}); showFind(); };
+  $("cancel").onclick = () => { post("api/pair/cancel").catch(() => {}); showFind(); };
   main.querySelector("form").onsubmit = async (e) => {
     e.preventDefault();
     const button = e.target.querySelector(".primary");
     button.disabled = true;
     setProblem();
     try {
-      await post("/api/pair/code", { code: $("value").value });
+      await post("api/pair/code", { code: $("value").value });
       chosen = tv.id;
       view = "";
       await refresh();
@@ -189,7 +191,7 @@ function showCode(tv) {
 /* ---------- Keeping up to date ---------- */
 async function refresh() {
   try {
-    state = await call("GET", "/api/state");
+    state = await call("GET", "api/state");
     if (view === "find" || view === "code") return;
     if (!state.tvs.length) {
       if (state.admin) showFind();

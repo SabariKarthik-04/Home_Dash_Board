@@ -1,0 +1,57 @@
+# nginx for the dashboard and the TV remote on an Android phone with Termux.
+# Copy to $PREFIX/etc/nginx/nginx.conf. README.md lists the settings that go with it.
+worker_processes  1;
+
+events {
+    worker_connections  1024;
+}
+
+http {
+    include       mime.types;
+    default_type  application/octet-stream;
+    sendfile      on;
+    keepalive_timeout  65;
+    server_names_hash_bucket_size 64;
+
+    # Used by both sites below.
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host "";
+    proxy_request_buffering off;
+    proxy_buffering off;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+
+    # Dashboard. Also answers when people use the phone's IP address.
+    server {
+        listen       8080 default_server;
+        server_name  myhome.local;
+        client_max_body_size 2047m;
+
+        location / {
+            proxy_pass http://127.0.0.1:3000;
+        }
+
+        # TV remote, for devices that can't open remote.myhome.local, such as Windows
+        location /remote/ {
+            proxy_pass http://127.0.0.1:3001/;
+        }
+
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+            root   /data/data/com.termux/files/usr/share/nginx/html;
+        }
+    }
+
+    # TV remote under its own name
+    server {
+        listen       8080;
+        server_name  remote.myhome.local;
+
+        location / {
+            proxy_pass http://127.0.0.1:3001;
+        }
+    }
+}

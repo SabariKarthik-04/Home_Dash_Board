@@ -1,5 +1,5 @@
 import {
-  checkPassword, clearAttempts, currentUser, deviceLabel, endSession, hashPassword, limitAttempts, oneAtATime, problem, startSession, visitor,
+  checkPassword, clearAttempts, currentUser, deviceLabel, endSession, hashPassword, limitAttempts, oneAtATime, problem, shareSession, startSession, visitor,
 } from "./auth.js";
 import { all, get, run } from "./db.js";
 
@@ -15,9 +15,10 @@ function newPassword(v) {
 const registering = oneAtATime();
 
 export function publicRoutes(app) {
-  app.get("/api/session", async (req) => {
+  app.get("/api/session", async (req, reply) => {
     const user = await currentUser(req);
     if (!user) return { user: null };
+    shareSession(reply);
     const waiting = user.role === "admin" ? Number((await get("SELECT count(*) AS n FROM users WHERE status = 'pending'")).n) : 0;
     return { user: { id: user.id, username: user.username, role: user.role, mac: user.mac }, waiting };
   });

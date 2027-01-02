@@ -1,4 +1,5 @@
-import { problem } from "./auth.js";
+import http from "node:http";
+import { inDomain, problem } from "./auth.js";
 import { addDays, isDay, today, weekOf } from "./dates.js";
 import { all, get, run } from "./db.js";
 import { readStats } from "./stats.js";
@@ -142,8 +143,17 @@ export function homeRoutes(app, adminOnly) {
   }, adminOnly);
 }
 
+/** Names under HOME_DOMAIN are on this device, and Android may not be able to look them up itself. */
+const answersHere = (url) => new Promise((resolve) => {
+  const req = http.get({ host: "127.0.0.1", port: url.port || 80, path: url.pathname, headers: { host: url.host }, timeout: 3000 },
+    (res) => { res.destroy(); resolve(true); });
+  req.on("timeout", () => req.destroy());
+  req.on("error", () => resolve(false));
+});
 /** Any answer counts as running, including a login page or a self-signed certificate. */
 async function isUp(url) {
+  const address = new URL(url);
+  if (address.protocol === "http:" && inDomain(address.hostname) && await answersHere(address)) return true;
   try {
     const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(3000) });
     await res.body?.cancel();

@@ -175,7 +175,9 @@ public class MainActivity extends Activity {
     }
 
     private boolean atHome(Uri url) {
-        return server != null && url.getHost() != null && url.getHost().equalsIgnoreCase(Uri.parse(server).getHost());
+        if (server == null || url.getHost() == null) return false;
+        String host = url.getHost().toLowerCase(), home = Uri.parse(server).getHost();
+        return host.equals(home) || host.endsWith("." + home); // such as remote.myhome.local
     }
 
     private void setUpWeb() {

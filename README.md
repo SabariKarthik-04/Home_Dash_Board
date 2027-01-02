@@ -77,6 +77,16 @@ server you pick.
 | Android 7 and newer | [apps/android](apps/android/README.md) | `node apps/android/build.mjs` |
 | Windows 10 and 11, 64-bit | [apps/desktop](apps/desktop/README.md) | `node apps/desktop/build.mjs` |
 
+## nginx and names
+
+With nginx on the same phone, people open the dashboard at `http://myhome.local:8080` and the TV remote at
+`http://myhome.local:8080/remote/`. `http://remote.myhome.local:8080` works too, but not on Windows, which doesn't look up
+`.local` names with more than one part. Use the `/remote/` address when adding the TV remote to the dashboard's apps.
+
+1. Copy `nginx.conf.example` to `$PREFIX/etc/nginx/nginx.conf`, then run `nginx -t && nginx`.
+2. Set `HOME_DOMAIN=myhome.local`, `LISTEN_HOST=127.0.0.1` and `TRUST_PROXY=1` in `.env`, then restart the dashboard.
+3. Answer for the names: `nohup node mdns.mjs myhome remote.myhome > ~/mdns.log 2>&1 &`
+
 ## TV remote
 
 `npm run start:all` also starts a remote for Android TVs and TV boxes on port 3001. Pairing uses a code shown
@@ -129,7 +139,8 @@ Set these in `.env`. See `.env.example`.
 | `DB_SSL_CA`, `DB_SSL`, `DB_TRUST_NETWORK` | off | How to connect when MySQL is on another machine. `.env.example` explains the choice. |
 | `DATA_DIR` | `./data` | Folder for the SQLite file. Back this up if you use it. |
 | `COOKIE_SECURE` | off | Set to `1` if people only reach the dashboard over https |
-| `LISTEN_HOST` | `0.0.0.0` | Set to `127.0.0.1` when nginx runs on the same device, so the dashboard is only reachable through it |
+| `LISTEN_HOST` | `0.0.0.0` | Set to `127.0.0.1` when nginx runs on the same device, so the dashboard and TV remote are only reachable through it |
+| `HOME_DOMAIN` | none | Name such as `myhome.local`. Signing in there also counts at names under it. |
 | `TRUST_PROXY` | off | Set to `1` only behind your own reverse proxy, with port 3000 closed to everyone else |
 | `SCAN_SUBNET`, `ROUTER_IP` | automatic | Finding devices on your Wi-Fi |
 
