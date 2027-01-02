@@ -12,11 +12,14 @@ import { presenceRoutes, startPresence } from "./apps/presence.js";
 import { shoppingRoutes } from "./apps/shopping.js";
 import { summaryRoutes } from "./apps/summary.js";
 import { checkDatabase } from "./db.js";
+import { downloadRoutes } from "./downloads.js";
 import { serverIp } from "./network.js";
 import { accountRoutes, publicRoutes, userRoutes } from "./routes-account.js";
 import { homeRoutes } from "./routes-home.js";
 
 const port = Number(process.env.PORT || 3000);
+// 127.0.0.1 lets only programs on this device in, such as nginx.
+const host = process.env.LISTEN_HOST || "0.0.0.0";
 const pages = fileURLToPath(new URL("../dist", import.meta.url));
 if (!existsSync(`${pages}/index.html`)) {
   console.error("The dist folder is missing. Run `npm install` and `npm run build` on a computer first.");
@@ -51,6 +54,7 @@ app.setErrorHandler((e, req, reply) => {
 });
 
 publicRoutes(app);
+downloadRoutes(app);
 app.register(async (signedIn) => {
   signedIn.decorateRequest("user", null);
   signedIn.addHook("preHandler", async (req) => {
@@ -78,12 +82,13 @@ app.setNotFoundHandler((req, reply) => {
 });
 
 // IPv4 only: MAC lookup has nothing for IPv6 visitors.
-await app.listen({ port, host: "0.0.0.0" }).catch((e) => {
+await app.listen({ port, host }).catch((e) => {
   console.error(e.code === "EADDRINUSE" ? `Port ${port} is already in use. Stop the other program or set PORT in .env.` : e.message);
   process.exit(1);
 });
 console.log(`Home dashboard running on http://localhost:${port}`);
-const ip = process.env.ARP_FILE ? null : await serverIp();
+if (host === "127.0.0.1") console.log("Only reachable from this device, or through a proxy such as nginx.");
+const ip = process.env.ARP_FILE || host !== "0.0.0.0" ? null : await serverIp();
 if (ip) console.log(`From other devices on the same Wi-Fi: http://${ip}:${port}`);
 await checkDatabase();
 startFiles();

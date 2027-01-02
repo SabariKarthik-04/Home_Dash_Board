@@ -66,6 +66,17 @@ They're part of the dashboard, in the Apps section, so there is nothing extra to
 - **Internet monitor** connects to 1.1.1.1 and 8.8.8.8 once a minute and keeps 30 days of results. Speed tests use
   Cloudflare's service and up to 100 MB each, so they only run when someone asks, or every `SPEED_TEST_HOURS`.
 
+## Phone and computer apps
+
+The sign-in, register and account pages link to **Get the app** (`/app`), which offers the apps in `downloads/` and steps for
+iPhones. The apps look for `myhome.local` on ports 8080 and 3000, then try every address on the network, and remember the
+server you pick.
+
+| App | Source | Build |
+| --- | --- | --- |
+| Android 7 and newer | [apps/android](apps/android/README.md) | `node apps/android/build.mjs` |
+| Windows 10 and 11, 64-bit | [apps/desktop](apps/desktop/README.md) | `node apps/desktop/build.mjs` |
+
 ## TV remote
 
 `npm run start:all` also starts a remote for Android TVs and TV boxes on port 3001. Pairing uses a code shown
@@ -118,6 +129,7 @@ Set these in `.env`. See `.env.example`.
 | `DB_SSL_CA`, `DB_SSL`, `DB_TRUST_NETWORK` | off | How to connect when MySQL is on another machine. `.env.example` explains the choice. |
 | `DATA_DIR` | `./data` | Folder for the SQLite file. Back this up if you use it. |
 | `COOKIE_SECURE` | off | Set to `1` if people only reach the dashboard over https |
+| `LISTEN_HOST` | `0.0.0.0` | Set to `127.0.0.1` when nginx runs on the same device, so the dashboard is only reachable through it |
 | `TRUST_PROXY` | off | Set to `1` only behind your own reverse proxy, with port 3000 closed to everyone else |
 | `SCAN_SUBNET`, `ROUTER_IP` | automatic | Finding devices on your Wi-Fi |
 

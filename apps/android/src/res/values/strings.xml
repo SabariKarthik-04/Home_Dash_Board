@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Home</string>
+    <string name="change_server">Change server</string>
+    <string name="find_title">Find your home server</string>
+    <string name="connecting">Connecting…</string>
+    <string name="searching">Looking on your Wi-Fi…</string>
+    <string name="found">Choose your server. Only pick one you recognise, because you’ll type your password there.</string>
+    <string name="not_usual">Your server isn’t at its usual address. Is this it?</string>
+    <string name="none">No server found. Check that this phone is on your home Wi-Fi and the dashboard is running.</string>
+    <string name="lost">Can’t reach the dashboard. Check your Wi-Fi and that the server is on.</string>
+    <string name="wrong_address">No dashboard answered at that address.</string>
+    <string name="search_again">Search again</string>
+    <string name="address">Or type its address</string>
+    <string name="address_example">myhome.local:8080</string>
+    <string name="connect">Connect</string>
+    <string name="downloading">Downloading %1$s</string>
+    <string name="no_app">No app on this phone can open that.</string>
+</resources>

@@ -2,6 +2,7 @@ import { send } from "../api";
 import { Icon } from "../icon";
 import type { Me } from "../types";
 import { ActionButton, ActionForm, PageHead, useTitle } from "../ui";
+import { GetAppLink } from "./get-app";
 
 export function Account({ me }: { me: Me }) {
   useTitle("Account");
@@ -17,6 +18,7 @@ export function Account({ me }: { me: Me }) {
           <label>New password<input name="password" type="password" autoComplete="new-password" required minLength={8} /></label>
         </ActionForm>
       </section>
+      <GetAppLink />
     </div>
   );
 }

@@ -4,3 +4,8 @@ data
 !.env.example
 *.tsbuildinfo
 .next
+
+apps/*/.tools
+apps/android/build
+# The key that signs the phone app. Keep it private and backed up.
+apps/android/signing

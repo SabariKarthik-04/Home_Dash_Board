@@ -13,6 +13,7 @@ import { Shopping } from "./pages/apps/shopping";
 import { Calendar } from "./pages/calendar";
 import { Chat } from "./pages/chat";
 import { Login, Register } from "./pages/gate";
+import { GetApp } from "./pages/get-app";
 import { Home } from "./pages/home";
 import { Notes } from "./pages/notes";
 import { Tasks } from "./pages/tasks";
@@ -67,8 +68,13 @@ function Shell({ me, waiting, path }: { me: Me; waiting: number; path: string })
   );
 }
 
+/** The apps page is for everyone, signed in or not. */
 function App() {
   const { path } = useLocation();
+  return path === "/app" ? <GetApp /> : <Dashboard path={path} />;
+}
+
+function Dashboard({ path }: { path: string }) {
   const { data: session, failed, reload } = useData<{ user: Me | null; waiting?: number }>("/api/session");
   useEffect(() => onSignedOut(() => void reload()), [reload]);
   const atGate = path === "/login" || path === "/register";

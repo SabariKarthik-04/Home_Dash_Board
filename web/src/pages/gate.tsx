@@ -1,6 +1,7 @@
 import { send, useData } from "../api";
 import { Link, navigate, useLocation } from "../router";
 import { ActionForm, Loading, useTitle } from "../ui";
+import { GetAppLink } from "./get-app";
 
 export function Login() {
   useTitle("Sign in");
@@ -16,6 +17,7 @@ export function Login() {
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
       </ActionForm>
       <Link href="/register" className="button">Register</Link>
+      <GetAppLink />
     </main>
   );
 }
@@ -45,6 +47,7 @@ export function Register() {
         </>
       )}
       <Link href="/login" className="button">Back to sign in</Link>
+      <GetAppLink />
     </main>
   );
 }
