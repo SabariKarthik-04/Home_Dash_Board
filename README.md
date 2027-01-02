@@ -52,6 +52,11 @@ the pairing code.
 
 Install the **Termux:API** app from the same place you got Termux, then run `pkg install termux-api`.
 
+## TV remote
+
+`npm run start:all` also starts a remote for Android TVs and TV boxes on port 3001. Pairing uses a code shown
+on the TV. See [apps/tv-remote](apps/tv-remote/README.md). It isn't part of the Docker setup.
+
 ## Run it with Docker
 
 Compose starts the dashboard together with its own MySQL. You don't need Node.js or MySQL installed.

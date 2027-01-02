@@ -44,7 +44,8 @@ export async function currentUser(req) {
   const user = await get(
     `SELECT u.id, u.username, u.mac, u.role, u.last_seen FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'approved'`, sha(token), Date.now());
-  if (user && Date.now() - (user.last_seen ?? 0) > 30_000)
+  // Other home apps check sign-ins from this machine, which says nothing about where the person is.
+  if (user && !req.headers["x-home-app"] && Date.now() - (user.last_seen ?? 0) > 30_000)
     await run("UPDATE users SET last_seen = ?, last_ip = ? WHERE id = ?", Date.now(), req.ip, user.id);
   return user ?? null;
 }

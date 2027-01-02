@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eef1f4, #12161b); --surface: light-dark(#fff, #1b2128); --sunken: light-dark(#e3e8ed, #28303a);
+  --ink: light-dark(#17212b, #e8edf2); --muted: light-dark(#566473, #9dabb9);
+  --accent: light-dark(#1f5fa8, #84b8f3); --on-accent: light-dark(#fff, #0d1b2a); --bad: light-dark(#b3261e, #ff9288);
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 400 1rem/1.45 system-ui, sans-serif; }
+main { width: min(380px, 100%); margin: 0 auto; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+header { display: flex; align-items: center; gap: 12px; }
+h1 { font-size: 1.5rem; line-height: 1.2; }
+h2 { font-size: .875rem; font-weight: 600; color: var(--muted); margin-bottom: -6px; }
+ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+li { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 14px; padding: 12px 14px; overflow-wrap: anywhere; }
+svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
+.muted { color: var(--muted); font-size: .875rem; }
+.bad { color: var(--bad); font-size: .9375rem; }
+.bad:empty { display: none; }
+.grow { flex: 1; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+button, select, input { font: inherit; color: inherit; border: 0; }
+button {
+  min-height: 46px; padding: 0 14px; border-radius: 14px; background: var(--surface); font-weight: 550; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+button:active, .pressed { background: var(--sunken); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: var(--on-accent); }
+.primary:active { background: var(--accent); filter: brightness(.9); }
+.text { background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 0 4px; }
+select { font-size: 1.25rem; font-weight: 650; background: var(--bg); max-width: 100%; text-overflow: ellipsis; padding: 2px 0; }
+select:disabled { appearance: none; opacity: 1; color: var(--ink); }
+.round { width: 52px; height: 52px; border-radius: 50%; padding: 0; flex: none; }
+.power { color: var(--bad); }
+.pad { display: grid; grid-template: ". up ." 1fr "left ok right" 1.15fr ". down ." 1fr / 1fr 1.15fr 1fr; width: min(260px, 74vw); aspect-ratio: 1; margin: 0 auto; background: var(--surface); border-radius: 50%; overflow: hidden; }
+.pad button { background: none; border-radius: 24px; padding: 0; }
+.pad button:active { background: var(--sunken); }
+.up { grid-area: up; } .down { grid-area: down; } .left { grid-area: left; } .right { grid-area: right; }
+.pad .ok { grid-area: ok; background: var(--accent); color: var(--on-accent); border-radius: 50%; font-size: 1.125rem; font-weight: 650; }
+.pad .ok:active { background: var(--accent); filter: brightness(.9); }
+.keys { display: grid; gap: 8px; }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.keys button { padding: 0 6px; }
+.stack { display: grid; gap: 8px; }
+.stack button { font-size: .875rem; }
+.rocker { display: grid; grid-template-rows: 1fr auto 1fr; background: var(--surface); border-radius: 14px; text-align: center; overflow: hidden; }
+.rocker button { font-size: 1.5rem; }
+.rocker span { font-size: .8125rem; color: var(--muted); }
+summary { cursor: pointer; padding: 8px 0; font-weight: 550; }
+form { display: grid; gap: 14px; }
+input { width: 100%; min-height: 60px; text-align: center; font: 600 1.75rem ui-monospace, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; background: var(--surface); border: 1px solid var(--muted); border-radius: 14px; }
+input::placeholder { color: var(--muted); opacity: .5; }

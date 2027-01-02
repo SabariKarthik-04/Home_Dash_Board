@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <title>TV remote</title>
+  </head>
+  <body>
+    <main id="app"><p class="muted">Loading…</p></main>
+
+    <template id="remote">
+      <header>
+        <div class="grow">
+          <select id="tv" aria-label="TV"></select>
+          <p id="status" class="muted" role="status"></p>
+        </div>
+        <button data-key="power" class="round power" aria-label="Power"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0" /></svg></button>
+      </header>
+      <p id="problem" class="bad" role="alert"></p>
+
+      <div class="pad">
+        <button data-key="up" data-repeat class="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" /></svg></button>
+        <button data-key="left" data-repeat class="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+        <button data-key="ok" class="ok">OK</button>
+        <button data-key="right" data-repeat class="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+        <button data-key="down" data-repeat class="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg></button>
+      </div>
+
+      <div class="keys three">
+        <button data-key="back">Back</button><button data-key="home">Home</button><button data-key="menu">Menu</button>
+      </div>
+      <div class="keys three rockers">
+        <div class="rocker" role="group" aria-label="Volume">
+          <button data-key="volumeUp" data-repeat aria-label="Volume up">+</button><span id="volume">Volume</span><button data-key="volumeDown" data-repeat aria-label="Volume down">−</button>
+        </div>
+        <div class="stack"><button data-key="mute">Mute</button><button data-key="playPause">Play / pause</button><button data-key="guide">Guide</button></div>
+        <div class="rocker" role="group" aria-label="Channel">
+          <button data-key="channelUp" data-repeat aria-label="Next channel">+</button><span>Channel</span><button data-key="channelDown" data-repeat aria-label="Previous channel">−</button>
+        </div>
+      </div>
+      <details>
+        <summary>Numbers</summary>
+        <div class="keys three" id="numbers"></div>
+      </details>
+      <h2>Open on TV</h2>
+      <div class="keys four">
+        <button data-app="youtube">YouTube</button><button data-app="netflix">Netflix</button><button data-app="prime">Prime Video</button><button data-app="hotstar">Hotstar</button>
+      </div>
+      <div class="admin row"><button id="add" class="text">Add another TV</button><button id="remove" class="text">Remove this TV</button></div>
+    </template>
+
+    <template id="find">
+      <h1>Add a TV</h1>
+      <p class="muted">Switch the TV on and make sure it’s on the same Wi-Fi as the server.</p>
+      <p id="problem" class="bad" role="alert"></p>
+      <ul id="list"></ul>
+      <div class="row"><button id="search" class="primary">Search for TVs</button><button id="cancel" class="text">Back to the remote</button></div>
+    </template>
+
+    <template id="code">
+      <h1>Enter the code</h1>
+      <p class="muted">Type the six characters now showing on <b id="name"></b>.</p>
+      <form>
+        <input id="value" aria-label="Code from the TV" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" required placeholder="A1B2C3" />
+        <p id="problem" class="bad" role="alert"></p>
+        <div class="row"><button class="primary">Pair</button><button id="cancel" type="button" class="text">Cancel</button></div>
+      </form>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

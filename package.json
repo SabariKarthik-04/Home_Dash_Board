@@ -8,6 +8,8 @@
   },
   "scripts": {
     "start": "node server/index.js",
+    "start:tv": "node apps/tv-remote/server/index.js",
+    "start:all": "node start-all.js",
     "dev": "node --watch server/index.js",
     "dev:web": "vite web",
     "build": "tsc -p web && vite build web"
