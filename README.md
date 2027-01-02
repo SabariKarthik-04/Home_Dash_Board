@@ -80,7 +80,8 @@ server you pick.
 ## nginx and the name
 
 With nginx on the same phone, people open the dashboard at `http://myhome.local:8080` and the TV remote at
-`http://myhome.local:8080/remote/`. Use that second address when adding the TV remote to the dashboard's apps.
+`http://myhome.local:8080/remote/`. When adding the TV remote to the dashboard's apps, enter just `/remote/` as its address,
+so it also opens for people who use the phone's IP address.
 
 1. Copy `nginx.conf.example` to `$PREFIX/etc/nginx/nginx.conf`, then run `nginx -t && nginx`.
 2. Set `HOME_DOMAIN=myhome.local`, `LISTEN_HOST=127.0.0.1` and `TRUST_PROXY=1` in `.env`, then restart the dashboard.

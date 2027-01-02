@@ -11,7 +11,8 @@ function AppForm({ app }: { app?: App }) {
       title={app ? "Edit app" : "Add an app"} submit="Save app"
       className={app ? "text-button" : "button primary"} trigger={app ? "Edit" : <AddLabel>Add app</AddLabel>}>
       <label>Name<input name="name" required maxLength={60} defaultValue={app?.name} /></label>
-      <label>Address<input name="url" required inputMode="url" autoCapitalize="none" placeholder="http://192.168.1.10:8096" defaultValue={app?.url} /></label>
+      <label>Address<input name="url" required inputMode="url" autoCapitalize="none" placeholder="http://192.168.1.10:8096" defaultValue={app?.url} />
+        <span className="muted small">For the TV remote behind nginx, enter just /remote/</span></label>
       <label>Description (optional)<input name="description" maxLength={140} defaultValue={app?.description} /></label>
       <label className="tick"><input type="checkbox" name="embed" defaultChecked={!!app?.embed} />Open inside the dashboard (some apps don’t allow this)</label>
     </FormDialog>

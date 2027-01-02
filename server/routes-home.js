@@ -125,47 +125,54 @@ export function homeRoutes(app, adminOnly) {
   });
 
   app.get("/api/apps", () => all(APPS));
-  app.get("/api/apps/status", async () => appStatus(await all(APPS)));
+  app.get("/api/apps/status", async (req) => appStatus(await all(APPS), Number(req.host.match(/:(\d+)$/)?.[1] ?? 80)));
   editable(app, "apps", {
     async save(id, b) {
       const name = text(b.name, 60), description = text(b.description, 140), embed = b.embed ? 1 : 0, raw = text(b.url, 2000);
+      // An app behind the same nginx, such as /remote/, works at whichever address someone uses for the dashboard.
+      const samePlace = raw.startsWith("/");
       let url;
       try {
-        url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : `http://${raw}`);
+        url = samePlace ? new URL(raw, "http://here") : new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : `http://${raw}`);
       } catch {
         throw problem("Enter a full address, such as http://192.168.1.10:8096.");
       }
+      if (samePlace && (url.host !== "here" || url.pathname === "/")) throw problem("Enter a path, such as /remote/, or a full address.");
+      const address = samePlace ? url.pathname + url.search : url.href;
       if (!name) throw problem("Give the app a name.");
       if (!/^https?:$/.test(url.protocol)) throw problem("The address must start with http:// or https://.");
-      if (id) await run("UPDATE apps SET name=?, url=?, description=?, embed=? WHERE id=?", name, url.href, description, embed, id);
-      else await run("INSERT INTO apps (name, url, description, embed) VALUES (?,?,?,?)", name, url.href, description, embed);
+      if (id) await run("UPDATE apps SET name=?, url=?, description=?, embed=? WHERE id=?", name, address, description, embed, id);
+      else await run("INSERT INTO apps (name, url, description, embed) VALUES (?,?,?,?)", name, address, description, embed);
     },
   }, adminOnly);
 }
 
+/** What nginx answers when the app behind it isn't running. */
+const working = (status) => status < 502 || status > 504;
 /** Names under HOME_DOMAIN are on this device, and Android may not be able to look them up itself. */
 const answersHere = (url) => new Promise((resolve) => {
   const req = http.get({ host: "127.0.0.1", port: url.port || 80, path: url.pathname, headers: { host: url.host }, timeout: 3000 },
-    (res) => { res.destroy(); resolve(true); });
+    (res) => { res.destroy(); resolve(working(res.statusCode)); });
   req.on("timeout", () => req.destroy());
   req.on("error", () => resolve(false));
 });
-/** Any answer counts as running, including a login page or a self-signed certificate. */
-async function isUp(url) {
+/** Any other answer counts as running, including a login page or a self-signed certificate. */
+async function isUp(url, port) {
+  if (url.startsWith("/")) return answersHere(new URL(url, `http://127.0.0.1:${port}`));
   const address = new URL(url);
   if (address.protocol === "http:" && inDomain(address.hostname) && await answersHere(address)) return true;
   try {
     const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(3000) });
     await res.body?.cancel();
-    return true;
+    return working(res.status);
   } catch (e) {
     return /CERT|SIGNATURE/.test(String(e.cause?.code ?? ""));
   }
 }
 let cached;
-function appStatus(apps) {
-  const key = apps.map((a) => `${a.id} ${a.url}`).join("|");
+function appStatus(apps, port) {
+  const key = port + apps.map((a) => `${a.id} ${a.url}`).join("|");
   if (cached?.key !== key || Date.now() - cached.at > 15_000)
-    cached = { key, at: Date.now(), result: Promise.all(apps.map(async (a) => [a.id, await isUp(a.url)])).then(Object.fromEntries) };
+    cached = { key, at: Date.now(), result: Promise.all(apps.map(async (a) => [a.id, await isUp(a.url, port)])).then(Object.fromEntries) };
   return cached.result;
 }
