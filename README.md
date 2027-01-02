@@ -77,15 +77,14 @@ server you pick.
 | Android 7 and newer | [apps/android](apps/android/README.md) | `node apps/android/build.mjs` |
 | Windows 10 and 11, 64-bit | [apps/desktop](apps/desktop/README.md) | `node apps/desktop/build.mjs` |
 
-## nginx and names
+## nginx and the name
 
 With nginx on the same phone, people open the dashboard at `http://myhome.local:8080` and the TV remote at
-`http://myhome.local:8080/remote/`. `http://remote.myhome.local:8080` works too, but not on Windows, which doesn't look up
-`.local` names with more than one part. Use the `/remote/` address when adding the TV remote to the dashboard's apps.
+`http://myhome.local:8080/remote/`. Use that second address when adding the TV remote to the dashboard's apps.
 
 1. Copy `nginx.conf.example` to `$PREFIX/etc/nginx/nginx.conf`, then run `nginx -t && nginx`.
 2. Set `HOME_DOMAIN=myhome.local`, `LISTEN_HOST=127.0.0.1` and `TRUST_PROXY=1` in `.env`, then restart the dashboard.
-3. Answer for the names: `nohup node mdns.mjs myhome remote.myhome > ~/mdns.log 2>&1 &`
+3. Answer for the name: `nohup node mdns.mjs myhome > ~/mdns.log 2>&1 &`
 
 ## TV remote
 

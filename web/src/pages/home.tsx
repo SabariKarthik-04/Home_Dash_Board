@@ -6,6 +6,7 @@ import { Link } from "../router";
 import { ServerPanel } from "../server-panel";
 import type { App, Event, Me, Note, Task } from "../types";
 import { Loading, PageHead, useTitle } from "../ui";
+import { AppDownloads } from "./get-app";
 
 type Data = { today: string; hour: number; tasks: Task[]; events: Event[]; notes: Note[]; apps: App[] };
 export function Home({ me }: { me: Me }) {
@@ -35,6 +36,7 @@ export function Home({ me }: { me: Me }) {
         <BuiltInApps />
         {d.apps.length > 0 && <AppGrid apps={d.apps} />}
       </section>
+      <AppDownloads />
     </>
   );
 }

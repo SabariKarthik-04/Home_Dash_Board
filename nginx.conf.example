@@ -11,9 +11,8 @@ http {
     default_type  application/octet-stream;
     sendfile      on;
     keepalive_timeout  65;
-    server_names_hash_bucket_size 64;
 
-    # Used by both sites below.
+    # Used by the dashboard and the TV remote.
     proxy_http_version 1.1;
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-For $remote_addr;
@@ -26,7 +25,7 @@ http {
 
     # Dashboard. Also answers when people use the phone's IP address.
     server {
-        listen       8080 default_server;
+        listen       8080;
         server_name  myhome.local;
         client_max_body_size 2047m;
 
@@ -34,7 +33,7 @@ http {
             proxy_pass http://127.0.0.1:3000;
         }
 
-        # TV remote, for devices that can't open remote.myhome.local, such as Windows
+        # TV remote, at http://myhome.local:8080/remote/
         location /remote/ {
             proxy_pass http://127.0.0.1:3001/;
         }
@@ -42,16 +41,6 @@ http {
         error_page   500 502 503 504  /50x.html;
         location = /50x.html {
             root   /data/data/com.termux/files/usr/share/nginx/html;
-        }
-    }
-
-    # TV remote under its own name
-    server {
-        listen       8080;
-        server_name  remote.myhome.local;
-
-        location / {
-            proxy_pass http://127.0.0.1:3001;
         }
     }
 }

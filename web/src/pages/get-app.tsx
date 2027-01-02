@@ -20,9 +20,29 @@ const Download = ({ system, bytes, main }: { system: "android" | "windows"; byte
   </a>
 );
 
+type Sizes = { android: number | null; windows: number | null };
+/** Download links for the home page. Hidden inside the apps, where nobody needs them. */
+export const AppDownloads = () => (inApp ? null : <Downloads />);
+function Downloads() {
+  const { data } = useData<Sizes>("/api/downloads", 3_600_000);
+  if (!data || (!data.android && !data.windows)) return null;
+  return (
+    <section className="card row between wrap">
+      <div>
+        <h2>Get the app</h2>
+        <p className="muted small">For your phone and computer. <Link href="/app">How to install</Link></p>
+      </div>
+      <div className="row wrap">
+        {data.android && <Download system="android" bytes={data.android} main={here === "android"} />}
+        {data.windows && <Download system="windows" bytes={data.windows} main={here === "windows"} />}
+      </div>
+    </section>
+  );
+}
+
 export function GetApp() {
   useTitle("Get the app");
-  const { data, failed } = useData<{ android: number | null; windows: number | null }>("/api/downloads");
+  const { data, failed } = useData<Sizes>("/api/downloads");
   const order: System[] = ["android", "windows", "iphone"];
   order.sort((a, b) => Number(b === here) - Number(a === here));
   const sections = {

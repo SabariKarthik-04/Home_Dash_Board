@@ -1,4 +1,4 @@
-// Answers "who is myhome.local?" on the home network. Run: node mdns.mjs myhome remote.myhome
+// Answers "who is myhome.local?" on the home network. Run: node mdns.mjs myhome
 import dgram from "node:dgram";
 
 const NAMES = (process.argv.length > 2 ? process.argv.slice(2) : ["myhome"]).map((n) => `${n.toLowerCase().replace(/\.local$/, "")}.local`);
