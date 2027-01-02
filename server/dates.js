@@ -10,6 +10,12 @@ export function addDays(day, n) {
   d.setDate(d.getDate() + n);
   return text(d);
 }
+/** The same day of the month, or the last day when that month is shorter. */
+export function addMonths(day, n, dayOfMonth = Number(day.slice(8))) {
+  const [y, m] = day.split("-").map(Number);
+  const last = new Date(y, m + n, 0).getDate();
+  return text(new Date(y, m - 1 + n, Math.min(dayOfMonth, last), 12));
+}
 /** 0 = Monday */
 export const weekday = (day) => (at(day).getDay() + 6) % 7;
 export const weekOf = (day) => Array.from({ length: 7 }, (_, i) => addDays(day, i - weekday(day)));

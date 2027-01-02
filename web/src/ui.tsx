@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon } from "./icon";
+import { Link } from "./router";
 import type { Result } from "./types";
 
 type FormProps = {
@@ -73,8 +74,8 @@ export const AddLabel = ({ children }: { children: string }) => <><Icon name="pl
 export function useTitle(title: string) {
   useEffect(() => { document.title = title === "Home" ? "Home" : `${title} · Home`; }, [title]);
 }
-export function PageHead({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
-  return <header className="page-head"><div><h1>{title}</h1>{children && <p className="muted">{children}</p>}</div>{action}</header>;
+export function PageHead({ title, children, action, back }: { title: string; children?: ReactNode; action?: ReactNode; back?: string }) {
+  return <header className="page-head"><div>{back && <Link href={back} className="small back">Apps</Link>}<h1>{title}</h1>{children && <p className="muted">{children}</p>}</div>{action}</header>;
 }
 /** Shown until a page has its data. */
 export const Loading = ({ failed }: { failed: boolean }) =>

@@ -1,5 +1,5 @@
 import {
-  checkPassword, clearAttempts, currentUser, deviceLabel, endSession, hashPassword, limitAttempts, problem, startSession, visitor,
+  checkPassword, clearAttempts, currentUser, deviceLabel, endSession, hashPassword, limitAttempts, oneAtATime, problem, startSession, visitor,
 } from "./auth.js";
 import { all, get, run } from "./db.js";
 
@@ -12,12 +12,7 @@ function newPassword(v) {
 
 // One registration at a time, so two people can't both become the first admin
 // or take the same username between the check and the insert.
-let queue = Promise.resolve();
-function oneAtATime(work) {
-  const result = queue.then(work);
-  queue = result.catch(() => {});
-  return result;
-}
+const registering = oneAtATime();
 
 export function publicRoutes(app) {
   app.get("/api/session", async (req) => {
@@ -62,7 +57,7 @@ export function publicRoutes(app) {
     if (blocked) throw problem("An admin has blocked this device.", 403);
 
     const hash = await hashPassword(password);
-    const { id, first } = await oneAtATime(async () => {
+    const { id, first } = await registering(async () => {
       if (await get("SELECT id FROM users WHERE username = ?", username)) throw problem("That username is taken.");
       // Whoever sets the dashboard up is its admin. Everyone after that needs approval.
       const isFirst = !(await get("SELECT id FROM users LIMIT 1"));

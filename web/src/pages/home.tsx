@@ -1,5 +1,5 @@
 import { useData } from "../api";
-import { AppGrid } from "../app-grid";
+import { AppGrid, BuiltInApps } from "../app-grid";
 import { longDay } from "../dates";
 import { EventList, TaskList } from "../items";
 import { Link } from "../router";
@@ -30,12 +30,11 @@ export function Home({ me }: { me: Me }) {
         </section>
       </div>
       <ServerPanel />
-      {d.apps.length > 0 && (
-        <section>
-          <header className="row between section-head"><h2>Apps</h2><Link href="/apps">All apps</Link></header>
-          <AppGrid apps={d.apps} />
-        </section>
-      )}
+      <section className="stack">
+        <header className="row between section-head"><h2>Apps</h2><Link href="/apps">All apps</Link></header>
+        <BuiltInApps />
+        {d.apps.length > 0 && <AppGrid apps={d.apps} />}
+      </section>
     </>
   );
 }

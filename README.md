@@ -52,6 +52,20 @@ the pairing code.
 
 Install the **Termux:API** app from the same place you got Termux, then run `pkg install termux-api`.
 
+## Built-in apps
+
+They're part of the dashboard, in the Apps section, so there is nothing extra to start.
+
+- **File drop** shares files between everyone at home. They're kept in `data/files`; back that folder up, or set
+  `FILES_DIR`. Uploads stop when less than 500 MB of storage would be left.
+- **Shopping list** updates on everyone's screen within a few seconds.
+- **Bills and expenses** records a bill as an expense when it's paid and moves it to its next due date.
+  Deleting that payment makes the bill due again. Set `CURRENCY` if you don't use rupees.
+- **Who's home** shows only people who chose their own phone there. It keeps the last time seen, not a history.
+  Phones that sleep deeply can look away when they're not.
+- **Internet monitor** connects to 1.1.1.1 and 8.8.8.8 once a minute and keeps 30 days of results. Speed tests use
+  Cloudflare's service and up to 100 MB each, so they only run when someone asks, or every `SPEED_TEST_HOURS`.
+
 ## TV remote
 
 `npm run start:all` also starts a remote for Android TVs and TV boxes on port 3001. Pairing uses a code shown
@@ -69,7 +83,7 @@ docker compose logs -f app      # shows "Database: MySQL, ..." when it is ready
 
 - MySQL is only on an internal network shared with the dashboard. It has no open port.
 - The first start creates the database with `DB_PASSWORD`. Changing it in `.env` later does not change it in MySQL.
-- Data is in the `db-data` volume. `docker compose down` keeps it; **`docker compose down -v` deletes it.**
+- Data is in the `db-data` and `app-data` volumes. `docker compose down` keeps it; **`docker compose down -v` deletes it.**
 - Back up: `docker compose exec -T db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --no-tablespaces -uhomedash home_dashboard' > backup.sql`
 - On the Apps page use the server's network address. `localhost` would mean the container itself.
 - To show more disks, mount a folder from each one in `compose.yaml` and list them in `.env`, for example

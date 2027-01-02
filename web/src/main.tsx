@@ -5,6 +5,11 @@ import { onSignedOut, useData } from "./api";
 import { Icon, type IconName } from "./icon";
 import { Account } from "./pages/account";
 import { AppFrame, Apps } from "./pages/apps";
+import { Files } from "./pages/apps/files";
+import { Internet } from "./pages/apps/internet";
+import { Money } from "./pages/apps/money";
+import { People } from "./pages/apps/people";
+import { Shopping } from "./pages/apps/shopping";
 import { Calendar } from "./pages/calendar";
 import { Chat } from "./pages/chat";
 import { Login, Register } from "./pages/gate";
@@ -25,15 +30,24 @@ const PAGES: { path: string; label: string; icon: IconName; page: (me: Me) => Re
   { path: "/chat", label: "Chat", icon: "chat", page: (me) => <Chat me={me} /> },
 ];
 
+/** The apps that are part of the dashboard. Their tiles are in app-grid.tsx. */
+const BUILT_IN: Record<string, (me: Me) => ReactNode> = {
+  "/apps/files": (me) => <Files me={me} />,
+  "/apps/shopping": () => <Shopping />,
+  "/apps/bills": (me) => <Money me={me} />,
+  "/apps/people": (me) => <People me={me} />,
+  "/apps/internet": () => <Internet />,
+};
+
 function Shell({ me, waiting, path }: { me: Me; waiting: number; path: string }) {
   const admin = me.role === "admin";
   const frame = path.match(/^\/apps\/(\d+)$/)?.[1];
   const page = frame ? <AppFrame id={Number(frame)} />
     : path === "/account" ? <Account me={me} />
     : path === "/users" && admin ? <Users me={me} />
-    : PAGES.find((p) => p.path === path)?.page(me);
+    : (BUILT_IN[path] ?? PAGES.find((p) => p.path === path)?.page)?.(me);
   useEffect(() => { if (!page) navigate("/", { replace: true }); });
-  const current = (p: string) => (p === path || (p === "/apps" && frame) ? ("page" as const) : undefined);
+  const current = (p: string) => (p === path || (p === "/apps" && path.startsWith("/apps/")) ? ("page" as const) : undefined);
   return (
     <div className="shell">
       <nav className="main-nav" aria-label="Main">

@@ -5,6 +5,12 @@ import cookies from "@fastify/cookie";
 import files from "@fastify/static";
 import Fastify from "fastify";
 import { currentUser, problem } from "./auth.js";
+import { startFiles, fileRoutes } from "./apps/files.js";
+import { internetRoutes, startInternet } from "./apps/internet.js";
+import { moneyRoutes } from "./apps/money.js";
+import { presenceRoutes, startPresence } from "./apps/presence.js";
+import { shoppingRoutes } from "./apps/shopping.js";
+import { summaryRoutes } from "./apps/summary.js";
 import { checkDatabase } from "./db.js";
 import { serverIp } from "./network.js";
 import { accountRoutes, publicRoutes, userRoutes } from "./routes-account.js";
@@ -54,6 +60,7 @@ app.register(async (signedIn) => {
   const requireAdmin = async (req) => { if (req.user.role !== "admin") throw problem("Only admins can do that.", 403); };
   accountRoutes(signedIn);
   homeRoutes(signedIn, { preHandler: requireAdmin });
+  for (const routes of [fileRoutes, shoppingRoutes, moneyRoutes, presenceRoutes, internetRoutes, summaryRoutes]) routes(signedIn);
   signedIn.register(async (admin) => {
     admin.addHook("preHandler", requireAdmin);
     userRoutes(admin);
@@ -79,4 +86,7 @@ console.log(`Home dashboard running on http://localhost:${port}`);
 const ip = process.env.ARP_FILE ? null : await serverIp();
 if (ip) console.log(`From other devices on the same Wi-Fi: http://${ip}:${port}`);
 await checkDatabase();
+startFiles();
+startPresence();
+startInternet();
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(0));

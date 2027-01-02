@@ -4,21 +4,26 @@ import { all, get, run } from "./db.js";
 import { readStats } from "./stats.js";
 import { occursOn, tasksFor } from "./tasks.js";
 
-const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+export const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const EVENTS = "SELECT e.*, u.username FROM events e LEFT JOIN users u ON u.id = e.user_id";
 const NOTES = "SELECT n.*, u.username FROM notes n LEFT JOIN users u ON u.id = n.user_id";
 const APPS = "SELECT * FROM apps ORDER BY LOWER(name)";
 const SAVED = { ok: "Saved" }, REMOVED = { ok: "Removed" };
 
 /** Adds the three routes that change a kind of item: create, edit and delete. */
-function editable(app, name, { save, mayChange }, options = {}) {
+export function editable(app, name, { save, mayChange, beforeDelete }, options = {}) {
   const check = async (req) => { if (mayChange) await mayChange(req); return Number(req.params.id); };
   app.post(`/api/${name}`, options, async (req) => { await save(null, req.body ?? {}, req.user); return SAVED; });
   app.put(`/api/${name}/:id`, options, async (req) => { await save(await check(req), req.body ?? {}, req.user); return SAVED; });
-  app.delete(`/api/${name}/:id`, options, async (req) => { await run(`DELETE FROM ${name} WHERE id = ?`, await check(req)); return REMOVED; });
+  app.delete(`/api/${name}/:id`, options, async (req) => {
+    const id = await check(req);
+    await beforeDelete?.(id);
+    await run(`DELETE FROM ${name} WHERE id = ?`, id);
+    return REMOVED;
+  });
 }
 /** Notes and messages belong to whoever wrote them. Admins can manage all of them. */
-const ownerOrAdmin = (table) => async (req) => {
+export const ownerOrAdmin = (table) => async (req) => {
   const row = await get(`SELECT user_id FROM ${table} WHERE id = ?`, Number(req.params.id));
   if (!row || (req.user.role !== "admin" && row.user_id !== req.user.id)) throw problem("Only the author or an admin can do that.", 403);
 };

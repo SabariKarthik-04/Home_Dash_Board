@@ -74,7 +74,7 @@ export async function macFor(ip) {
  * 10.x addresses are also what mobile networks hand out, and scanning a phone company's network
  * would be wrong, so those are only scanned when SCAN_SUBNET says so.
  */
-async function subnet() {
+export async function subnet() {
   const set = process.env.SCAN_SUBNET?.trim();
   if (set) return /^\d{1,3}(\.\d{1,3}){2}$/.test(set) ? set : null; // "off" turns scanning off
   const ip = await serverIp();
@@ -82,7 +82,7 @@ async function subnet() {
 }
 
 /** A device is there if it accepts the connection, and also if it actively refuses it. */
-const answers = (host, port) => new Promise((resolve) => {
+export const answers = (host, port) => new Promise((resolve) => {
   const socket = tcp({ host, port });
   const finish = (there) => { socket.destroy(); resolve(there); };
   socket.setTimeout(900, () => finish(false));

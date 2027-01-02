@@ -36,11 +36,17 @@ services:
       DISKS: ${DISKS:-Server=/disks/server}
       SCAN_SUBNET: ${SCAN_SUBNET:-}
       ROUTER_IP: ${ROUTER_IP:-}
+      FILES_MAX_MB: ${FILES_MAX_MB:-4096}
+      CURRENCY: ${CURRENCY:-INR}
+      INTERNET_MONITOR: ${INTERNET_MONITOR:-on}
+      SPEED_TEST_HOURS: ${SPEED_TEST_HOURS:-}
     volumes:
       # The host's list of network devices, read-only. MAC detection needs it.
       - /proc/1/net/arp:/host/arp:ro
       # An empty volume, used only to measure the disk Docker stores its data on.
       - disk-probe:/disks/server:ro
+      # Files shared with File drop.
+      - app-data:/app/data
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
@@ -72,5 +78,6 @@ networks:
     internal: true # no route in or out, only between the containers on it
 
 volumes:
+  app-data:
   db-data:
   disk-probe:

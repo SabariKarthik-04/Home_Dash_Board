@@ -1,5 +1,5 @@
 import { send, useData } from "../api";
-import { AppGrid } from "../app-grid";
+import { AppGrid, BuiltInApps } from "../app-grid";
 import { Icon } from "../icon";
 import { Link } from "../router";
 import type { App, Me } from "../types";
@@ -32,8 +32,10 @@ export function Apps({ me }: { me: Me }) {
   return (
     <>
       <PageHead title="Apps" action={admin && <AppForm />}>Everything running on the home server.</PageHead>
+      <BuiltInApps />
+      <h2 className="section-head">Your other apps</h2>
       {!apps ? <Loading failed={failed} /> : apps.length ? <AppGrid apps={apps} controls={controls} />
-        : <p className="card muted">{admin ? "No apps yet. Add one with its address on your network, such as Jellyfin or Home Assistant." : "No apps yet. An admin can add them."}</p>}
+        : <p className="card muted">{admin ? "Add any app with its address on your network, such as the TV remote or Home Assistant." : "Nothing here yet. An admin can add apps."}</p>}
     </>
   );
 }

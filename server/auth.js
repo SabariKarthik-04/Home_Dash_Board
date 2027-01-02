@@ -11,6 +11,16 @@ const sha = (t) => createHash("sha256").update(t).digest("hex");
 // Home servers usually run on plain http, where a secure cookie would be dropped.
 const cookie = (maxAge) => ({ httpOnly: true, sameSite: "lax", secure: process.env.COOKIE_SECURE === "1", path: "/", maxAge });
 
+/** Runs jobs one after another, for checks that must still be true when the change is made. */
+export function oneAtATime() {
+  let queue = Promise.resolve();
+  return (work) => {
+    const result = queue.then(work);
+    queue = result.catch(() => {});
+    return result;
+  };
+}
+
 /** A problem to show the person, rather than a crash. */
 export function problem(message, statusCode = 400) {
   return Object.assign(new Error(message), { statusCode, expose: true });
